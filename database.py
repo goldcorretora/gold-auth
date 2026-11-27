@@ -5,6 +5,7 @@ import hashlib
 import secrets
 import logging
 import smtplib
+import threading
 from email.message import EmailMessage
 from typing import Any, Dict, List, Optional, Tuple
 from datetime import datetime, timedelta, timezone
@@ -16,6 +17,50 @@ logger = logging.getLogger("gold.auth.db")
 
 class BancoIndisponivelError(RuntimeError):
     """PostgreSQL inacessível ou não configurado. O serviço falha com 503 sem criar SQLite."""
+
+
+class _PooledConnection:
+    """Proxy leve de conexão psycopg que devolve a conexão ao pool no .close()."""
+
+    def __init__(self, pool: Any, conn: Any):
+        self._pool = pool
+        self._conn = conn
+        self._closed = False
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._conn, name)
+
+    def __enter__(self) -> "_PooledConnection":
+        return self
+
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        if exc_type is not None:
+            try:
+                self._conn.rollback()
+            except Exception:
+                pass
+        self.close()
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            self._conn.rollback()
+        except Exception:
+            pass
+        try:
+            self._pool.putconn(self._conn)
+        except Exception:
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+
+
+_pg_pool: Any = None
+_pg_pool_lock = threading.Lock()
+_pg_pool_failed = False
 
 
 def get_database_url() -> str:
@@ -32,6 +77,51 @@ def is_postgres_url(url: str) -> bool:
     return url.startswith(("postgresql://", "postgres://"))
 
 
+def _get_or_create_pg_pool(url: str) -> Any:
+    global _pg_pool, _pg_pool_failed
+    if _pg_pool is not None:
+        return _pg_pool
+    if _pg_pool_failed:
+        return None
+    with _pg_pool_lock:
+        if _pg_pool is not None:
+            return _pg_pool
+        if _pg_pool_failed:
+            return None
+        try:
+            from psycopg.rows import dict_row
+            from psycopg_pool import ConnectionPool
+            pool = ConnectionPool(
+                conninfo=url,
+                min_size=1,
+                max_size=12,
+                timeout=5,
+                kwargs={"row_factory": dict_row, "connect_timeout": 5},
+                open=True,
+            )
+            _pg_pool = pool
+            logger.info("[DB] Pool de conexões PostgreSQL inicializado (min=1, max=12).")
+            return _pg_pool
+        except ImportError:
+            _pg_pool_failed = True
+            return None
+        except Exception as e:
+            logger.warning(f"[DB] Falha ao inicializar pool PostgreSQL ({e}).")
+            _pg_pool_failed = True
+            return None
+
+
+def close_db_pool() -> None:
+    global _pg_pool
+    with _pg_pool_lock:
+        if _pg_pool is not None:
+            try:
+                _pg_pool.close()
+            except Exception:
+                pass
+            _pg_pool = None
+
+
 def get_connection():
     url = (os.getenv("DATABASE_URL") or "").strip()
     if not url.startswith(("postgresql://", "postgres://")):
@@ -44,6 +134,15 @@ def get_connection():
         conn = sqlite3.connect("auth_local.db")
         conn.row_factory = sqlite3.Row
         return conn, False
+
+    pool = _get_or_create_pg_pool(url)
+    if pool is not None:
+        try:
+            conn = pool.getconn(timeout=5)
+            return _PooledConnection(pool, conn), True
+        except Exception as e:
+            logger.warning(f"[DB] Falha ao obter conexão do pool ({e}), tentando conexão direta...")
+
     try:
         import psycopg
         from psycopg.rows import dict_row
