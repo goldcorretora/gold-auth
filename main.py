@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 
 from database import (
     init_db,
+    close_db_pool,
     verificar_conexao,
     BancoIndisponivelError,
     autenticar_usuario,
@@ -116,6 +117,7 @@ async def lifespan(app: FastAPI):
     expurgo_task = asyncio.create_task(_rotina_expurgo_auditoria_loop())
     yield
     expurgo_task.cancel()
+    close_db_pool()
     logger.info("Encerrando Gold Auth Gateway.")
 
 app = FastAPI(
