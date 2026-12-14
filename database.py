@@ -289,6 +289,9 @@ def init_db():
             ADD COLUMN IF NOT EXISTS em_ferias BOOLEAN DEFAULT FALSE;
 
             ALTER TABLE schema_auth.usuarios
+            ADD COLUMN IF NOT EXISTS receber_copia_clicksign BOOLEAN DEFAULT FALSE;
+
+            ALTER TABLE schema_auth.usuarios
             ADD COLUMN IF NOT EXISTS ferias_inicio DATE;
 
             ALTER TABLE schema_auth.usuarios
@@ -496,6 +499,10 @@ def init_db():
             cur.execute("ALTER TABLE auth_usuarios ADD COLUMN estuda_atualmente INTEGER;")
         except Exception:
             pass
+        try:
+            cur.execute("ALTER TABLE auth_usuarios ADD COLUMN receber_copia_clicksign INTEGER DEFAULT 0;")
+        except Exception:
+            pass
 
     conn.commit()
 
@@ -633,6 +640,7 @@ def _normalize_user(row: Any, is_pg: bool) -> Dict[str, Any]:
     d["ativo"] = bool(d.get("ativo", True))
     d["precisa_trocar_senha"] = bool(d.get("precisa_trocar_senha", False))
     d["em_ferias"] = bool(d.get("em_ferias", False))
+    d["receber_copia_clicksign"] = bool(d.get("receber_copia_clicksign", False))
     d["ferias_inicio"] = str(d["ferias_inicio"]) if d.get("ferias_inicio") else None
     d["ferias_retorno"] = str(d["ferias_retorno"]) if d.get("ferias_retorno") else None
     d["ultimo_lead_em"] = d["ultimo_lead_em"].isoformat() if d.get("ultimo_lead_em") else None
@@ -1460,26 +1468,27 @@ def criar_usuario(dados: Dict[str, Any]) -> Dict[str, Any]:
     apps = dados.get("apps_permitidos", ["painel-vendedor", "gold-db-api", "cotador-web"])
     perms = dados.get("permissoes_extras", [])
     precisa_trocar = bool(dados.get("precisa_trocar_senha", False))
+    receber_copia = bool(dados.get("receber_copia_clicksign", False))
     pw_hash = hash_password(senha)
 
     if is_pg:
         from psycopg.types.json import Jsonb
         cur.execute(
             f"""
-            INSERT INTO {tb_users} (nome, email, senha_hash, cargo, apps_permitidos, permissoes_extras, ativo, precisa_trocar_senha)
-            VALUES (%s, %s, %s, %s, %s, %s, TRUE, %s)
+            INSERT INTO {tb_users} (nome, email, senha_hash, cargo, apps_permitidos, permissoes_extras, ativo, precisa_trocar_senha, receber_copia_clicksign)
+            VALUES (%s, %s, %s, %s, %s, %s, TRUE, %s, %s)
             RETURNING *;
             """,
-            (nome, email, pw_hash, cargo, Jsonb(apps), Jsonb(perms), precisa_trocar)
+            (nome, email, pw_hash, cargo, Jsonb(apps), Jsonb(perms), precisa_trocar, receber_copia)
         )
         row = cur.fetchone()
     else:
         cur.execute(
             f"""
-            INSERT INTO {tb_users} (nome, email, senha_hash, cargo, apps_permitidos, permissoes_extras, ativo, precisa_trocar_senha)
-            VALUES (?, ?, ?, ?, ?, ?, 1, ?);
+            INSERT INTO {tb_users} (nome, email, senha_hash, cargo, apps_permitidos, permissoes_extras, ativo, precisa_trocar_senha, receber_copia_clicksign)
+            VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?);
             """,
-            (nome, email, pw_hash, cargo, json.dumps(apps), json.dumps(perms), 1 if precisa_trocar else 0)
+            (nome, email, pw_hash, cargo, json.dumps(apps), json.dumps(perms), 1 if precisa_trocar else 0, 1 if receber_copia else 0)
         )
         uid = cur.lastrowid
         cur.execute(f"SELECT * FROM {tb_users} WHERE id = ?;", (uid,))
@@ -1569,6 +1578,10 @@ def atualizar_usuario(usuario_id: int, dados: Dict[str, Any]) -> Optional[Dict[s
     if "em_ferias" in dados and dados["em_ferias"] is not None:
         sets.append(f"em_ferias = {ph}")
         params.append(bool(dados["em_ferias"]) if is_pg else (1 if dados["em_ferias"] else 0))
+
+    if "receber_copia_clicksign" in dados and dados["receber_copia_clicksign"] is not None:
+        sets.append(f"receber_copia_clicksign = {ph}")
+        params.append(bool(dados["receber_copia_clicksign"]) if is_pg else (1 if dados["receber_copia_clicksign"] else 0))
 
     if "ferias_inicio" in dados:
         sets.append(f"ferias_inicio = {ph}")

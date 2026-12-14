@@ -896,6 +896,7 @@ class UsuarioCreateIn(BaseModel):
     permissoes_extras: List[str] = []
     precisa_trocar_senha: bool = False
     enviar_por_email: bool = False
+    receber_copia_clicksign: bool = False
     # Etapa 3: Dados Funcionais / RH (100% Opcionais)
     data_admissao: Optional[str] = None
     setor: Optional[str] = None
@@ -913,6 +914,7 @@ class UsuarioUpdateIn(BaseModel):
     ativo: Optional[bool] = None
     precisa_trocar_senha: Optional[bool] = None
     em_ferias: Optional[bool] = None
+    receber_copia_clicksign: Optional[bool] = None
     ferias_inicio: Optional[str] = None
     ferias_retorno: Optional[str] = None
     # Etapa 3: Dados Funcionais / RH (100% Opcionais)
