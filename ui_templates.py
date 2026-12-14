@@ -2158,6 +2158,24 @@ def get_admin_html(
               </div>
             </div>
 
+            <!-- Card de Cópia Clicksign por E-mail -->
+            <div class="bg-gold-50/70 dark:bg-[#C59B27]/10 border border-gold-300/80 dark:border-[#C59B27]/30 rounded-2xl p-3.5">
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-gold-100 dark:bg-[#C59B27]/20 text-gold-700 dark:text-[#DDBB5C] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <span class="block text-xs font-extrabold text-navy-900 dark:text-white leading-tight">Receber cópia de assinaturas Clicksign (E-mail)</span>
+                    <span class="block text-[11px] text-slate-600 dark:text-slate-400">Adiciona automaticamente o e-mail deste usuário como observador em todas as propostas enviadas (Yelum e Zurich), recebendo avisos e o PDF assinado.</span>
+                  </div>
+                </div>
+                <input id="u-copia-clicksign" type="checkbox" class="w-4 h-4 rounded text-[#C59B27] cursor-pointer shrink-0" />
+              </label>
+            </div>
+
             <!-- SEÇÃO 5: DADOS FUNCIONAIS / RH (ETAPA 3 - 100% OPCIONAIS) -->
             <div class="bg-slate-50/90 dark:bg-[#162235]/60 p-4 rounded-2xl border border-slate-200 dark:border-white/10 space-y-3.5">
               <div class="flex items-center justify-between">
@@ -3738,6 +3756,11 @@ def get_admin_html(
                     </span>
                   `;
                 }})() : ''}}
+                ${{u.receber_copia_clicksign ? `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gold-50 dark:bg-[#C59B27]/15 text-navy-900 dark:text-[#DDBB5C] border border-gold-300 dark:border-[#C59B27]/40" title="Recebe cópia por e-mail de todas as propostas enviadas para assinatura na Clicksign">
+                    ${{iconMail}} Cópia Clicksign
+                  </span>
+                ` : ''}}
               </div>
             </td>
             <td class="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
@@ -3838,6 +3861,11 @@ def get_admin_html(
                   </span>
                 `;
               }})() : ''}}
+              ${{u.receber_copia_clicksign ? `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gold-50 dark:bg-[#C59B27]/15 text-navy-900 dark:text-[#DDBB5C] border border-gold-300 dark:border-[#C59B27]/40">
+                  ${{iconMail}} Cópia Clicksign
+                </span>
+              ` : ''}}
               <span class="text-[11px] text-slate-400 ml-auto tabular-nums">Login: ${{fmtData(u.ultimo_login)}}</span>
             </div>
             <div class="flex flex-wrap gap-1 pt-0.5">
@@ -4194,6 +4222,7 @@ def get_admin_html(
       document.getElementById('u-send-email-wrap').classList.remove('hidden');
       document.getElementById('u-perms').value = '';
       document.getElementById('u-ferias').checked = false;
+      document.getElementById('u-copia-clicksign').checked = false;
       document.getElementById('u-ferias-inicio').value = '';
       document.getElementById('u-ferias-retorno').value = '';
       document.getElementById('u-data-admissao').value = '';
@@ -4226,6 +4255,7 @@ def get_admin_html(
       document.getElementById('u-send-email-wrap').classList.add('hidden');
       document.getElementById('u-perms').value = (u.permissoes_extras || []).join(', ');
       document.getElementById('u-ferias').checked = Boolean(u.em_ferias);
+      document.getElementById('u-copia-clicksign').checked = Boolean(u.receber_copia_clicksign);
       document.getElementById('u-ferias-inicio').value = u.ferias_inicio || '';
       document.getElementById('u-ferias-retorno').value = u.ferias_retorno || '';
       document.getElementById('u-data-admissao').value = u.data_admissao || '';
@@ -4254,6 +4284,7 @@ def get_admin_html(
       const senha = document.getElementById('u-senha').value.trim();
       const precisa_trocar_senha = document.getElementById('u-force-change').checked;
       const enviar_por_email = document.getElementById('u-send-email').checked;
+      const receber_copia_clicksign = document.getElementById('u-copia-clicksign').checked;
       const apps = Array.from(document.querySelectorAll('input[name="u-app"]:checked')).map(cb => cb.value);
       if (apps.length > 0 && !apps.includes('*') && !apps.includes('gold-db-api')) {{
         apps.push('gold-db-api');
@@ -4273,6 +4304,7 @@ def get_admin_html(
         apps_permitidos: apps,
         permissoes_extras: perms,
         precisa_trocar_senha,
+        receber_copia_clicksign,
         data_admissao,
         setor,
         tipo_vinculo,
