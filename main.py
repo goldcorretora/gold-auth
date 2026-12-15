@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, Request, Response, HTTPException, Query, status
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
@@ -284,6 +285,60 @@ async def get_favicon_png():
         media_type="image/svg+xml",
         headers={"Cache-Control": "public, max-age=86400, immutable"}
     )
+
+
+def _serve_static_asset(filename: str, media_type: str, cache_control: str = "public, max-age=86400, immutable") -> Response:
+    asset_path = os.path.join(os.path.dirname(__file__), "static", filename)
+    if not os.path.exists(asset_path):
+        raise HTTPException(status_code=404, detail="Arquivo não encontrado.")
+    with open(asset_path, "rb") as f:
+        return Response(
+            content=f.read(),
+            media_type=media_type,
+            headers={"Cache-Control": cache_control},
+        )
+
+
+def _wants_html_error(request: Request) -> bool:
+    if request.url.path.startswith("/api"):
+        return False
+    accept = (request.headers.get("accept") or "").lower()
+    return "text/html" in accept
+
+
+def _render_gold_error_page(status_code: int) -> HTMLResponse:
+    html_path = os.path.join(os.path.dirname(__file__), "static", "erro-padrao.html")
+    if os.path.exists(html_path):
+        with open(html_path, "r", encoding="utf-8") as f:
+            content = f.read().replace(
+                'params.get("code") || params.get("status") || "404"',
+                f'params.get("code") || params.get("status") || "{status_code}"',
+            )
+        return HTMLResponse(content=content, status_code=status_code)
+    return HTMLResponse(
+        content=f"<h1>Erro {status_code}</h1><p>Gold Corretora de Seguros</p>",
+        status_code=status_code,
+    )
+
+
+@app.get("/erro-padrao.html", response_class=HTMLResponse, include_in_schema=False)
+async def get_erro_padrao_html():
+    return _serve_static_asset("erro-padrao.html", "text/html; charset=utf-8", "no-cache")
+
+
+@app.get("/gold-error-lion.png", include_in_schema=False)
+async def get_gold_error_lion():
+    return _serve_static_asset("gold-error-lion.png", "image/png")
+
+
+@app.get("/logo-dark.svg", include_in_schema=False)
+async def get_logo_dark_svg():
+    return _serve_static_asset("logo-dark.svg", "image/svg+xml")
+
+
+@app.get("/logo-white.svg", include_in_schema=False)
+async def get_logo_white_svg():
+    return _serve_static_asset("logo-white.svg", "image/svg+xml")
 
 # ==========================================================
 # ROTAS VISUAIS (LOGIN & PAINEL ADMIN)
@@ -575,9 +630,21 @@ class AuditEventIn(BaseModel):
 @app.exception_handler(BancoIndisponivelError)
 async def banco_indisponivel_handler(request: Request, exc: BancoIndisponivelError):
     logger.error(f"[DB] {request.method} {request.url.path} falhou: {exc}")
+    if _wants_html_error(request):
+        return _render_gold_error_page(status.HTTP_503_SERVICE_UNAVAILABLE)
     return JSONResponse(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         content={"detail": "Serviço de autenticação temporariamente indisponível. Tente novamente em instantes."},
+    )
+
+
+@app.exception_handler(StarletteHTTPException)
+async def gold_http_exception_handler(request: Request, exc: StarletteHTTPException):
+    if exc.status_code in (404, 500, 502, 503) and _wants_html_error(request):
+        return _render_gold_error_page(exc.status_code)
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail},
     )
 
 @app.get("/api/health")

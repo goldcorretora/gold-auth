@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Gold Corretora de Seguros</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("gold-hub-theme") || localStorage.getItem("theme");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (saved === "dark" || ((!saved || saved === "system") && prefersDark)) {
+            document.documentElement.classList.add("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      :root {
+        --bg: #F8FAFC;
+        --text-primary: #0F1A2A;
+        --text-secondary: #475569;
+        --accent: #C59B27;
+        --accent-hover: #A8821D;
+        --cta-text: #FFFFFF;
+        --shadow-ellipse: rgba(15, 26, 42, 0.12);
+        --ring-focus: rgba(197, 155, 39, 0.35);
+        --secondary-border: rgba(15, 26, 42, 0.14);
+      }
+
+      html.dark {
+        --bg: #0A121E;
+        --text-primary: #FFFFFF;
+        --text-secondary: #94A3B8;
+        --accent: #DDBB5C;
+        --accent-hover: #EAD084;
+        --cta-text: #0F1A2A;
+        --shadow-ellipse: rgba(0, 0, 0, 0.45);
+        --ring-focus: rgba(221, 187, 92, 0.35);
+        --secondary-border: rgba(255, 255, 255, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        background-color: var(--bg);
+        color: var(--text-primary);
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        display: flex;
+        flex-direction: column;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .brand-bar {
+        width: 100%;
+        padding: 28px 24px 0;
+        display: flex;
+        justify-content: center;
+      }
+
+      .brand-logo {
+        height: 34px;
+        width: auto;
+        display: block;
+        user-select: none;
+      }
+
+      .logo-dark-mode {
+        display: none;
+      }
+
+      html.dark .logo-light-mode {
+        display: none;
+      }
+
+      html.dark .logo-dark-mode {
+        display: block;
+      }
+
+      main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 24px 48px;
+      }
+
+      .error-stage {
+        max-width: 640px;
+        width: 100%;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .hero-code {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(8px, 2vw, 20px);
+        margin-bottom: 12px;
+        user-select: none;
+      }
+
+      .digit {
+        font-size: clamp(104px, 21vw, 184px);
+        font-weight: 800;
+        line-height: 0.9;
+        letter-spacing: -0.04em;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .lion-wrap {
+        position: relative;
+        width: clamp(132px, 27vw, 224px);
+        height: clamp(132px, 27vw, 224px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .lion-wrap::after {
+        content: "";
+        position: absolute;
+        bottom: -6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 72%;
+        height: 14px;
+        border-radius: 9999px;
+        background: var(--shadow-ellipse);
+        filter: blur(8px);
+        pointer-events: none;
+      }
+
+      .lion-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        position: relative;
+        z-index: 1;
+        display: block;
+      }
+
+      h1 {
+        font-size: clamp(24px, 4vw, 34px);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        margin-top: 12px;
+      }
+
+      .subtitle {
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        max-width: 440px;
+        margin-top: 10px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 204px;
+        height: 44px;
+        padding: 0 28px;
+        border-radius: 9999px;
+        background-color: var(--accent);
+        color: var(--cta-text);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .btn-primary:hover {
+        background-color: var(--accent-hover);
+      }
+
+      .btn-primary:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary:focus-visible,
+      .btn-secondary:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--ring-focus);
+      }
+
+      .btn-secondary {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-width: 204px;
+        height: 44px;
+        padding: 0 28px;
+        border-radius: 9999px;
+        background-color: transparent;
+        color: var(--text-primary);
+        border: 1px solid var(--secondary-border);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: pointer;
+        transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .btn-secondary:hover {
+        opacity: 0.8;
+      }
+
+      .btn-secondary:active {
+        transform: scale(0.98);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .btn-primary,
+        .btn-secondary {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="brand-bar">
+      <img src="/logo-dark.svg" alt="Gold Corretora de Seguros" class="brand-logo logo-light-mode" />
+      <img src="/logo-white.svg" alt="Gold Corretora de Seguros" class="brand-logo logo-dark-mode" />
+    </header>
+
+    <main>
+      <section class="error-stage" aria-labelledby="error-title">
+        <div class="hero-code" aria-hidden="true">
+          <span class="digit" id="digit-left">4</span>
+          <span class="lion-wrap">
+            <img src="/gold-error-lion.png" alt="Leão da Gold Corretora" class="lion-img" />
+          </span>
+          <span class="digit" id="digit-right">4</span>
+        </div>
+
+        <h1 id="error-title">Ops, não há nada por aqui</h1>
+        <p class="subtitle" id="error-subtitle">
+          O endereço acessado não existe ou foi movido nos sistemas da Gold Corretora.
+        </p>
+
+        <div class="actions">
+          <a href="/" class="btn-primary">Voltar ao início</a>
+          <button type="button" id="retry-btn" class="btn-secondary" onclick="window.location.reload()">
+            Tentar novamente
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var code = (params.get("code") || params.get("status") || "404").trim();
+
+        var configs = {
+          "404": {
+            left: "4",
+            right: "4",
+            title: "Ops, não há nada por aqui",
+            subtitle: "O endereço acessado não existe ou foi movido nos sistemas da Gold Corretora.",
+            retry: false,
+            pageTitle: "Página não encontrada • Gold Corretora"
+          },
+          "502": {
+            left: "5",
+            right: "2",
+            title: "Voltamos em instantes",
+            subtitle: "Estamos reiniciando ou atualizando este sistema. Tente novamente em alguns segundos.",
+            retry: true,
+            pageTitle: "Serviço temporariamente indisponível • Gold Corretora"
+          },
+          "503": {
+            left: "5",
+            right: "3",
+            title: "Sistema em manutenção",
+            subtitle: "Este ambiente está sendo atualizado no momento. Em instantes tudo volta ao normal.",
+            retry: true,
+            pageTitle: "Em manutenção • Gold Corretora"
+          },
+          "500": {
+            left: "5",
+            right: "0",
+            title: "Algo saiu do esperado",
+            subtitle: "Nosso sistema encontrou uma instabilidade momentânea. Tente atualizar a página.",
+            retry: true,
+            pageTitle: "Erro interno • Gold Corretora"
+          }
+        };
+
+        var cfg = configs[code] || configs["404"];
+        document.getElementById("digit-left").textContent = cfg.left;
+        document.getElementById("digit-right").textContent = cfg.right;
+        document.getElementById("error-title").textContent = cfg.title;
+        document.getElementById("error-subtitle").textContent = cfg.subtitle;
+        document.title = cfg.pageTitle;
+        if (cfg.retry) {
+          document.getElementById("retry-btn").style.display = "inline-flex";
+        }
+      })();
+    </script>
+  </body>
+</html>
